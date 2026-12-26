@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1D1B4B">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Room Partner</title>
+<style>
+:root{--bg:#fff;--sf:#fff;--ink:#1B1A3B;--mu:#64627F;--ln:#DEDCEE;--ac:#4A3BD1;--ai:#fff;--ch:#ECEAFB;--hero:#1D1B4B;--gold:#FFB020;--ok:#0E8F7E;--wn:#9A4A0B;--wb:#FCEBDD;--bd:#FFF8D6}
+@media (prefers-color-scheme:dark){:root{--bg:#0F0E22;--sf:#1A1938;--ink:#ECEBFA;--mu:#A3A1C4;--ln:#2E2C57;--ac:#8B7DFF;--ai:#0F0E22;--ch:#27255A;--hero:#25235C;--ok:#3CC4B3;--wn:#F2B27A;--wb:#3A2616;--bd:#3A3010}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-top:env(safe-area-inset-top,0)}
+main{max-width:640px;margin:0 auto;padding:16px 16px 110px}
+h1,h2,h3{margin:0;line-height:1.15}h2{font-size:1.3rem;margin:22px 0 12px}
+.hero{background:var(--hero);color:#fff;border-radius:24px;padding:22px;margin-bottom:14px}
+.hero h1{font-size:clamp(1.6rem,7vw,2.2rem);letter-spacing:-.02em}.hero p{margin:8px 0 0;opacity:.85}
+.brand{font-weight:800;color:var(--gold);margin-bottom:6px}
+.free{display:inline-block;margin-top:12px;background:var(--gold);color:#2A1D00;font-weight:700;font-size:.9rem;border-radius:99px;padding:5px 14px}
+.card,.panel{background:var(--sf);border:1px solid var(--ln);border-radius:18px;padding:18px;margin-bottom:14px}
+.card{display:grid;gap:10px}.list{display:grid}
+.top{display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:center}
+.av{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:1.15rem;overflow:hidden;flex:none}
+.av img{width:100%;height:100%;object-fit:cover;display:block}.av.xl{width:120px;height:120px;font-size:2.6rem;background:var(--ch);color:var(--mu)}
+.who{font-weight:700;font-size:1.05rem}.meta,.note{color:var(--mu);font-size:.9rem;margin:0}
+.pct{font-weight:800;font-size:1.5rem;color:var(--ac)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{background:var(--ch);border-radius:99px;padding:3px 11px;font-size:.84rem}
+.chip.d{background:var(--wb);color:var(--wn)}.chip.ok{color:var(--ok);border:1px solid var(--ok);background:none;font-weight:700}
+button{font:700 .95rem system-ui,sans-serif;border-radius:12px;cursor:pointer;min-height:44px;padding:10px 16px;color:var(--ink);background:var(--sf);border:1px solid var(--ln)}
+button.pri{background:var(--ac);color:var(--ai);border-color:var(--ac)}button:disabled{opacity:.55}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:11px 12px;width:100%;min-height:46px}
+textarea{min-height:70px}:is(input,select,textarea,button):focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+form{display:grid;gap:14px}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:grid;gap:6px;font-weight:500;font-size:.95rem}fieldset{border:0;padding:0;margin:0}legend{font-weight:500;margin-bottom:8px;padding:0}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.seg label{display:block}
+.seg input,.photoPick input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.seg span{display:block;text-align:center;border:1px solid var(--ln);border-radius:12px;padding:12px 8px;background:var(--bg);cursor:pointer}
+.seg input:checked+span{background:var(--ac);color:var(--ai);border-color:var(--ac);font-weight:700}
+.photoTop{display:grid;justify-items:center}.photoPick{display:grid;justify-items:center;gap:8px;cursor:pointer;font-weight:600;color:var(--ac)}
+.msg{border:1px dashed var(--ln);border-radius:18px;padding:18px;color:var(--mu);margin-bottom:14px}
+.big{font-weight:800;font-size:1.9rem;color:var(--ac);margin:4px 0}
+.line{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--ln)}.line:first-child{border:0}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--sf);border-top:1px solid var(--ln);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0));display:flex;gap:4px;z-index:5}
+nav button{flex:1;border:0;background:none;color:var(--mu);padding:6px 2px;font-size:.75rem;display:grid;gap:2px;justify-items:center;min-height:54px}.ni{font-size:1.3rem}nav button.on{background:var(--ch);color:var(--ac)}
+.sheet{position:fixed;inset:0;z-index:9;background:rgba(10,8,30,.6);display:flex;align-items:flex-end;justify-content:center}
+.box{background:var(--sf);width:100%;max-width:640px;max-height:88vh;overflow-y:auto;border-radius:24px 24px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0));display:grid;gap:12px}
+.upi{font-weight:800;background:var(--ch);border-radius:12px;padding:12px;word-break:break-all}
+.msgs{display:grid;gap:8px;align-content:start;height:52vh;overflow-y:auto;padding:4px 2px}
+.bub{max-width:82%;padding:9px 13px;border-radius:16px;background:var(--ch);word-break:break-word;white-space:pre-wrap}
+.bub.me{justify-self:end;background:var(--ac);color:var(--ai)}.bub small{display:block;opacity:.7;font-size:.72rem}
+.send{grid-template-columns:1fr auto;gap:8px;margin-top:10px}
+.cl{display:grid;grid-template-columns:48px 1fr;gap:12px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:8px 0}
+.toast{position:fixed;left:16px;right:16px;bottom:96px;max-width:560px;margin:auto;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;z-index:20}
+.mini2{border:0;background:none;color:var(--ac);min-height:36px;padding:6px 10px;text-decoration:underline}.thumbs{display:flex;gap:8px;overflow-x:auto}.thumbs img{width:96px;height:72px;object-fit:cover;border-radius:10px;flex:none}.proof img{max-width:100%;border-radius:12px;margin-top:8px}.chip.gold{color:#7a5200;background:#FFE3A3}.tiny{min-height:34px;padding:4px 10px;font-size:.8rem;color:var(--mu)}
+.hd{display:flex;justify-content:space-between;align-items:center;padding:6px 0 14px}.logo{font-weight:900;font-size:1.5rem;color:var(--ac);letter-spacing:-.02em}
+.acc{display:flex;gap:14px;align-items:center;border:2px solid var(--gold);border-radius:16px;padding:16px;margin-bottom:14px}.badge{display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--bd);border-radius:14px;padding:14px 16px;margin:0 0 8px;font-weight:600;cursor:pointer}
+.row2{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--ln);border-radius:0;background:none;padding:14px 4px;min-height:64px}.row2 .ic{font-size:1.5rem;width:36px;text-align:center}.row2 b{display:block}.row2 small{display:block;color:var(--mu);font-weight:400}.row2 .ch{margin-left:auto;color:var(--mu);font-size:1.3rem}
+.sbar{display:flex;gap:8px;margin-bottom:10px}.sbar input{flex:1}.gb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.fp{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--ch);border-radius:14px;padding:14px;margin-bottom:12px}.fp label{font-size:.85rem}.fp .wide{grid-column:1/-1}
+[hidden]{display:none!important}
+@media(max-width:420px){.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="nav" hidden></nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const SB=supabase.createClient('https://bttexhkhnpxiwdhgsqnj.supabase.co','sb_publishable_SjKypg6sOBwqgE6MUhQnrg_FzevxRq5');
+const S={me:null,admin:false,all:[],bk:[],pay:[],chats:[],ph:[],rep:[],blocks:[],wish:[],sub:null,roomBlobs:[],roomPrev:[],f:{q:'',g:'',ck:'',sm:'',sl:'',amin:'',amax:'',rent:'',ver:false},fo:false,set:{open_entry:true,support_contact:'',payments_on:false,upi:'',price:299,chat_base:49,chat_step:50,book_fee:29,id_contact:''},tab:'matches',chat:null,blob:null,prev:null,timer:null};
+const $=s=>document.querySelector(s);
+let LANG='en';try{LANG=localStorage.getItem('rp_lang')||'en'}catch(e){}
+const BN={'We also keep room type, furniture, nearest Metro, your women-only choice, bookings, reports, blocks, payment records and when you last used the app.':'ঘরের ধরন, আসবাব, কাছের মেট্রো, শুধু-মেয়েদের পছন্দ, বুকিং, রিপোর্ট, ব্লক, পেমেন্টের হিসাব আর শেষ কবে অ্যাপ ব্যবহার করেছেন, তাও রাখা হয়।','The app owner can access data to handle safety reports.':'নিরাপত্তার অভিযোগ দেখার জন্য অ্যাপের মালিক তথ্য দেখতে পারেন।','We use Supabase for data, GitHub Pages for hosting and Gmail for emails. The app also loads code from third-party networks.':'তথ্য রাখতে Supabase, অ্যাপ চালাতে GitHub Pages আর ইমেইল পাঠাতে Gmail ব্যবহার করা হয়। অ্যাপ বাইরের নেটওয়ার্ক থেকে কোডও নেয়।','Contact or ask for data deletion: roompatner12@gmail.com':'যোগাযোগ বা তথ্য মোছার অনুরোধ: roompatner12@gmail.com','Room type':'ঘরের ধরন','Furniture':'আসবাব','Furnished':'আসবাব আছে','Unfurnished':'আসবাব নেই','Not set':'বলা হয়নি','Flat':'ফ্ল্যাট','Nearest Metro station':'কাছের মেট্রো স্টেশন','Show my profile only to women':'আমার প্রোফাইল শুধু মেয়েদের দেখান','⚠️ Never pay money before you see the room and meet the person.':'⚠️ ঘর দেখা আর মানুষটির সাথে দেখা করার আগে টাকা দেবেন না।','Forgot password?':'পাসওয়ার্ড ভুলে গেছেন?','Check your email for the reset link.':'নতুন পাসওয়ার্ডের লিংকের জন্য ইমেইল দেখুন।','Could not send.':'পাঠানো গেল না।','I am 18 or older (needed for a new account)':'আমার বয়স ১৮ বা তার বেশি (নতুন অ্যাকাউন্টের জন্য দরকার)','Only people 18 or older can join.':'শুধু ১৮ বা তার বেশি বয়সীরা যোগ দিতে পারবেন।','New password':'নতুন পাসওয়ার্ড','Use at least 8 letters.':'কমপক্ষে ৮টি অক্ষর দিন।','Save':'সেভ','Sort by':'সাজান','Best match':'সবচেয়ে ভালো মিল','Lowest rent':'কম ভাড়া আগে','Share app':'অ্যাপ শেয়ার করুন','Send it to friends':'বন্ধুদের পাঠান','Link copied.':'লিংক কপি হয়েছে।','Unblock':'আনব্লক','The ID check reads your ID photo on your own phone and does not save it. Room proof photos are seen only by the owner and deleted after checking.':'আইডি চেক আপনার ফোনেই ছবি পড়ে, ছবি সেভ করে না। ঘরের প্রমাণের ছবি শুধু মালিক দেখেন, চেক করার পরে মুছে ফেলা হয়।','Your ID is waiting for the owner to check.':'আপনার আইডি মালিকের দেখার অপেক্ষায় আছে।','Sent to the owner.':'মালিকের কাছে পাঠানো হয়েছে।','Upload a photo of your college or office ID. Only the owner sees it, and it is deleted after checking.':'কলেজ বা অফিসের আইডির ছবি দিন। শুধু মালিক দেখবেন, চেক করার পরে মুছে ফেলা হবে।','ID and room proof photos are saved until the owner checks them, then deleted.':'আইডি ও ঘরের প্রমাণের ছবি মালিক চেক করা পর্যন্ত রাখা হয়, তারপর মুছে ফেলা হয়।','Members of the app can see your profile. Anyone who has the link to a profile or room photo can open it.':'অ্যাপের সদস্যরা আপনার প্রোফাইল দেখতে পান। প্রোফাইল বা ঘরের ছবির লিংক যার কাছে থাকবে, সে ছবিটি খুলতে পারবে।','Home':'হোম','Chats':'চ্যাট','Bookings':'বুকিং','Account':'অ্যাকাউন্ট','My Account':'আমার অ্যাকাউন্ট','View & Edit Profile':'প্রোফাইল দেখুন ও বদলান','Edit profile':'প্রোফাইল বদলান','Photo, details and room photos':'ছবি, তথ্য ও ঘরের ছবি','Wishlist':'পছন্দের তালিকা','Profiles you saved':'যাদের সেভ করেছেন','Settings':'সেটিংস','Account and logout':'অ্যাকাউন্ট ও লগআউট','Help & Support':'সাহায্য ও সহায়তা','Help center and rules':'সাহায্য কেন্দ্র ও নিয়ম','Select Language':'ভাষা বাছুন','Privacy':'গোপনীয়তা','How we keep your data':'আপনার তথ্য আমরা কীভাবে রাখি','Admin panel':'অ্যাডমিন প্যানেল','Sign out':'সাইন আউট','Sign in':'সাইন ইন','Create new account':'নতুন অ্যাকাউন্ট খুলুন','Delete my account':'আমার অ্যাকাউন্ট মুছুন','Close':'বন্ধ করুন','‹ Back':'‹ ফিরুন','Save profile':'প্রোফাইল সেভ করুন','Chat free':'চ্যাট ফ্রি','Open chat':'চ্যাট খুলুন','Chat':'চ্যাট','Book free':'বুক করুন (ফ্রি)','Report':'রিপোর্ট','Block':'ব্লক','Send':'পাঠান','Accept':'গ্রহণ করুন','Your name':'আপনার নাম','Age':'বয়স','College or office':'কলেজ বা অফিস','Area':'এলাকা','Rent per person (₹ a month)':'জনপ্রতি ভাড়া (₹ প্রতি মাসে)','Deposit (₹, if any)':'জামানত (₹, থাকলে)','Other monthly costs (₹)':'অন্যান্য মাসিক খরচ (₹)','Available from':'কবে থেকে খালি','Do you cook?':'আপনি রান্না করেন?','Wash your own clothes?':'নিজের কাপড় নিজে কাচেন?','No, I send them out':'না, বাইরে দিই','Do you smoke?':'ধূমপান করেন?','You usually sleep':'আপনি সাধারণত ঘুমান','Yes':'হ্যাঁ','No':'না','Early':'তাড়াতাড়ি','Late':'দেরিতে','What do you need?':'আপনার কী দরকার?','I need a room':'আমার ঘর দরকার','I have a free bed':'আমার একটি বিছানা খালি','Room photos (up to 4)':'ঘরের ছবি (৪টি পর্যন্ত)','About you or the room':'আপনার বা ঘরের কথা','Tap to add your photo':'ছবি দিতে ছুঁয়ে দিন','Tap to change photo':'ছবি বদলাতে ছুঁয়ে দিন','Rooms for you':'আপনার জন্য ঘর','People who need a room':'যাদের ঘর দরকার','ID verified':'আইডি ভেরিফাইড','Not ID verified':'আইডি ভেরিফাই হয়নি','Room verified':'ঘর ভেরিফাইড','Your bookings':'আপনার বুকিং','People you booked':'যাদের বুক করেছেন','Requests for you':'আপনার জন্য অনুরোধ','Help':'সাহায্য','Free for now':'এখন সব ফ্রি','♡ Save':'♡ সেভ','♥ Saved':'♥ সেভ করা','Both cook':'দুজনেই রান্না করেন','Neither cooks':'কেউ রান্না করেন না','Cooking differs':'রান্নায় মিল নেই','Both wash own clothes':'দুজনেই নিজের কাপড় কাচেন','Both send clothes out':'দুজনেই কাপড় বাইরে দেন','Laundry differs':'কাপড় কাচায় মিল নেই','Both don’t smoke':'দুজনেই ধূমপান করেন না','Both smoke':'দুজনেই ধূমপান করেন','Other person smokes':'অন্যজন ধূমপান করেন','Other person doesn’t smoke':'অন্যজন ধূমপান করেন না','Both sleep early':'দুজনেই তাড়াতাড়ি ঘুমান','Both sleep late':'দুজনেই দেরিতে ঘুমান','Sleep times differ':'ঘুমের সময় আলাদা','Same area':'একই এলাকা','Different area':'আলাদা এলাকা','Similar rent':'ভাড়া কাছাকাছি','Rent is different':'ভাড়া আলাদা','Email':'ইমেইল','Password (at least 8 letters)':'পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)','Type a message':'মেসেজ লিখুন','Help center':'সাহায্য কেন্দ্র','Rules':'নিয়ম','Be respectful. No sexual or abusive messages.':'ভদ্র থাকুন। কোনো অশ্লীল বা গালাগালির মেসেজ নয়।','Share phone numbers only after a booking is confirmed.':'বুকিং নিশ্চিত হওয়ার পরেই ফোন নম্বর দিন।','Report or block anyone who makes you uncomfortable.':'অস্বস্তি দিলে রিপোর্ট বা ব্লক করুন।','You must be 18 or older.':'আপনার বয়স ১৮ বা তার বেশি হতে হবে।','No saved profiles yet. Tap ♡ Save on a profile.':'এখনো কাউকে সেভ করেননি। প্রোফাইলে ♡ সেভ চাপুন।','No profiles yet. Share the app with friends.':'এখনো কোনো প্রোফাইল নেই। বন্ধুদের অ্যাপটি দিন।','Verify your account to enter':'ঢুকতে অ্যাকাউন্ট ভেরিফাই করুন','Your profile':'আপনার প্রোফাইল','ID checked':'আইডি চেক হয়েছে','ID checked ✓':'আইডি চেক হয়েছে ✓','Only ID checked':'শুধু আইডি চেক হওয়া','ID check':'আইডি চেক','Check now ›':'চেক করুন ›','Add your ID check':'আপনার আইডি চেক করান','Take a clear photo of your college or office ID. Use the same name as in your profile.':'কলেজ বা অফিসের আইডির পরিষ্কার ছবি তুলুন। প্রোফাইলের নামই লিখুন।','Your phone reads the ID and matches your name and college. We never save this photo.':'আপনার ফোনই আইডি পড়ে নাম ও কলেজ মেলায়। এই ছবি আমরা কখনো রাখি না।','Search by name, area or college':'নাম, এলাকা বা কলেজ দিয়ে খুঁজুন','Filters':'বাছাই','Male':'ছেলে','Female':'মেয়ে','Gender':'লিঙ্গ','Select':'বাছুন','Any':'যেকোনো','Cooks?':'রান্না করেন?','Smokes?':'ধূমপান করেন?','Sleeps':'ঘুমান','Age from':'বয়স (থেকে)','Age to':'বয়স (পর্যন্ত)','Max rent (₹)':'সর্বোচ্চ ভাড়া (₹)','Reset filters':'বাছাই মুছুন','Suggested for you':'আপনার জন্য প্রস্তাবিত','Results':'ফলাফল'};
+const tr=s=>LANG==='bn'&&BN[s]||s;
+function trDom(root){if(LANG!=='bn')return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const t=n.nodeValue.trim();if(BN[t])n.nodeValue=n.nodeValue.replace(t,BN[t])}root.querySelectorAll('[placeholder]').forEach(e=>{const t=e.getAttribute('placeholder');if(BN[t])e.setAttribute('placeholder',BN[t])})}
+function h(t,a,...k){const e=document.createElement(t);for(const x in a||{}){const v=a[x];if(x==='class')e.className=v;else if(x==='text')e.textContent=v;else if(x==='value')e.value=v;else if(x.startsWith('on'))e.addEventListener(x.slice(2),v);else e.setAttribute(x,v)}k.flat().forEach(c=>c!=null&&c!==false&&e.append(c.nodeType?c:document.createTextNode(c)));return e}
+const rs=n=>'₹'+(+n||0).toLocaleString('en-IN');
+const prof=()=>S.all.find(p=>p.id===S.me.id);
+const lock=()=>{if(S.admin)return false;const m=prof();if(m&&m.blocked)return true;return !S.set.open_entry&&!(m&&m.verified)};
+const nm=id=>(S.all.find(p=>p.id===id)||{}).name||'Someone';
+const PH=/([0-9][ ().-]{0,2}){7}/,PHN=/^[0-9+ ]{10,15}$/,SEX=/\b(sex|sexy|nude|nudes|naked|porn|xxx|horny|boob|boobs|dick|pussy|fuck|fucking)\b/i;
+const paidOf=p=>p.user_id===S.me.id&&p.confirmed;
+const passOk=()=>S.pay.some(p=>paidOf(p)&&p.kind==='pass'&&p.confirmed_at&&Date.now()-new Date(p.confirmed_at)<30*864e5);
+const passEnd=()=>{const t=Math.max(0,...S.pay.filter(p=>paidOf(p)&&p.kind==='pass'&&p.confirmed_at).map(p=>+new Date(p.confirmed_at)));return t?new Date(t+30*864e5):null};
+const nextPrice=()=>{if(!S.set.payments_on)return 0;const n=S.chats.filter(c=>c.opener===S.me.id).length+1;return n===1?0:S.set.chat_base+S.set.chat_step*Math.floor((n-1)/5)};
+const hasChat=o=>S.chats.some(c=>c.opener===S.me.id&&c.other===o||c.other===S.me.id&&c.opener===o);
+const paidChat=o=>S.pay.some(p=>paidOf(p)&&p.kind==='chat'&&p.target===o);
+const canOpen=o=>hasChat(o)||passOk()||nextPrice()===0||paidChat(o);
+const bkWith=o=>S.bk.find(b=>b.from_id===S.me.id&&b.to_id===o||b.to_id===S.me.id&&b.from_id===o);
+const confirmedBk=o=>{const b=bkWith(o);return !!(b&&b.fee_paid&&b.accepted)};
+const bookLbl=()=>S.set.payments_on?'Book · '+rs(S.set.book_fee):'Book free';
+const phoneOf=(bid,o)=>{const x=S.ph.find(p=>p.booking_id===bid&&p.owner===o);return x?x.phone:null};
+const openChat=o=>{S.tab='chats';S.chat=o;render()};
+function toast(m){const t=h('div',{class:'toast',text:tr(m)});document.body.append(t);setTimeout(()=>t.remove(),3400)}
+function av(p,c){const d=h('div',{class:'av '+(c||'')});if(p&&/^https:/.test(p.photo_url||''))d.append(h('img',{src:p.photo_url,alt:''}));else{const n=(p&&p.name)||'?';d.textContent=n[0].toUpperCase();let x=0;for(const ch of n)x=(x*31+ch.charCodeAt(0))%360;d.style.background='hsl('+x+' 50% 42%)'}return d}
+function score(a,b){let s=0;const y=[],n=[];const t=(ok,p,q)=>{ok?(s++,y.push(p)):n.push(q)};
+t(a.cooks===b.cooks,a.cooks==='yes'?'Both cook':'Neither cooks','Cooking differs');
+t(a.laundry===b.laundry,a.laundry==='yes'?'Both wash own clothes':'Both send clothes out','Laundry differs');
+t(a.smoke===b.smoke,a.smoke==='yes'?'Both smoke':'Both don’t smoke',a.smoke==='yes'?'Other person doesn’t smoke':'Other person smokes');
+t(a.sleep===b.sleep,a.sleep==='early'?'Both sleep early':'Both sleep late','Sleep times differ');
+t(a.area.toLowerCase()===b.area.toLowerCase(),'Same area','Different area');
+t(Math.abs(b.rent-a.rent)<=a.rent*.2,'Similar rent','Rent is different');
+return{pct:Math.round(s/6*100),y,n}}
+
+async function start(){
+  const{data}=await SB.auth.getSession();
+  if(!data.session)return authView();
+  S.me=data.session.user;S.admin=(await SB.rpc('is_admin')).data===true;await load();
+}
+async function load(){
+  if(S.me&&!S.touched){S.touched=1;SB.from('profiles').update({active_at:new Date().toISOString()}).eq('id',S.me.id).then(()=>{})}
+  const q=t=>SB.from(t).select('*');
+  const[a,b,c,d,e,f,g,k,w]=await Promise.all([q('profiles'),q('bookings'),q('payments'),SB.from('settings').select('*').eq('id',1).maybeSingle(),q('chats'),q('booking_phones'),q('reports'),q('blocks'),q('wishlist')]);
+  S.all=a.data||[];S.bk=b.data||[];S.pay=c.data||[];if(d.data)S.set=d.data;S.chats=e.data||[];S.ph=f.data||[];S.rep=g.data||[];S.blocks=k.data||[];S.wish=w.data||[];render();
+}
+function authView(){
+  $('#nav').hidden=true;
+  const f=h('form',{onsubmit:e=>{e.preventDefault();go('in')}});
+  f.innerHTML='<label>Email<input name="email" type="email" required autocomplete="email"></label><label>Password (at least 8 letters)<input name="pw" type="password" minlength="8" required autocomplete="current-password"></label>';
+  const ag=h('input',{type:'checkbox',style:'width:auto;min-height:0'});
+  const msg=h('p',{class:'note'});
+  const si=h('button',{class:'pri',text:'Sign in'}),su=h('button',{type:'button',text:'Create new account',onclick:()=>go('up')});
+  const fg=h('button',{type:'button',class:'mini2',text:'Forgot password?',onclick:async()=>{
+    if(!f.email.value.trim()||!f.email.checkValidity())return f.email.reportValidity();
+    const r=await SB.auth.resetPasswordForEmail(f.email.value.trim(),{redirectTo:location.href.split('#')[0]});
+    msg.textContent=tr(r.error?'Could not send.':'Check your email for the reset link.')}});
+  f.append(h('label',{style:'display:flex;gap:10px;align-items:center'},ag,h('span',{text:'I am 18 or older (needed for a new account)'})),si,su,fg,msg);
+  async function go(k){
+    if(!f.reportValidity())return;
+    if(k==='up'&&!ag.checked)return msg.textContent=tr('Only people 18 or older can join.');
+    const c={email:f.email.value.trim(),password:f.pw.value};msg.textContent='Please wait…';
+    const r=k==='in'?await SB.auth.signInWithPassword(c):await SB.auth.signUp(c);
+    if(r.error)return msg.textContent=r.error.message;
+    if(r.data.session)start();else msg.textContent='Check your email and confirm, then sign in.';
+  }
+  $('#app').replaceChildren(h('div',{class:'hero'},h('div',{class:'brand',text:'Room Partner'}),h('h1',{text:'Find someone to share your room with.'}),h('p',{text:'Sign in or create an account to begin.'})),h('div',{class:'panel'},f));trDom($('#app'));
+}
+function newPwSheet(){const i=h('input',{type:'password',minlength:8,placeholder:'New password'});let sh;
+  sh=sheet(h('h3',{text:'New password'}),i,h('button',{class:'pri',text:'Save',onclick:async()=>{
+    if(i.value.length<8)return toast('Use at least 8 letters.');
+    const r=await SB.auth.updateUser({password:i.value});if(r.error)return toast('Could not save');sh.remove();toast('Saved')}}))}
+function header(tag){return h('div',{class:'hd'},h('div',{class:'logo',text:'Room Partner'}),h('span',{class:'free',style:'margin:0',text:tag}))}
+function render(){
+  clearInterval(S.timer);const L=lock(),app=$('#app'),nav=$('#nav');
+  const tag=!S.set.payments_on?'Free for now':passOk()?'Monthly pass active':'First chat free';
+  app.replaceChildren(header(tag));nav.hidden=L;
+  if(L){app.append(gate(),h('h2',{text:'Your profile'}),profView(),h('button',{text:'Sign out',onclick:()=>SB.auth.signOut()}),foot());trDom(app);return}
+  if(!prof()){S.tab='account';S.sub='profile'}
+  const T=[['matches','Home','🏠'],['chats','Chats','💬'],['bookings','Bookings','📋'],['account','Account','👤']];
+  nav.replaceChildren(...T.map(([k,v,i])=>h('button',{class:S.tab===k?'on':'',onclick:()=>tab(k)},h('span',{class:'ni',text:i}),h('span',{text:v}))));
+  app.append(({matches:vMatches,bookings:vBook,chats:vChats,account:vAccount}[S.tab]||vMatches)());
+  trDom(app);trDom(nav);
+}
+function tab(k){S.tab=k;S.sub=null;S.chat=null;render();scrollTo(0,0)}
+const isBlk=o=>S.blocks.some(b=>b.blocker===S.me.id&&b.blocked===o||b.blocker===o&&b.blocked===S.me.id);
+const PRIV=['We collect your email, name, age, gender, college or office, area, rent, habits, profile and room photos, and your chats.','Your phone number is asked only when you book. The other person sees it only after the booking is confirmed.','The ID check reads your ID photo on your own phone and does not save it. Room proof photos are seen only by the owner and deleted after checking.','Members of the app can see your profile. Anyone who has the link to a profile or room photo can open it.','We also keep room type, furniture, nearest Metro, your women-only choice, bookings, reports, blocks, payment records and when you last used the app.','The app owner can access data to handle safety reports.','We use Supabase for data, GitHub Pages for hosting and Gmail for emails. The app also loads code from third-party networks.','Contact or ask for data deletion: roompatner12@gmail.com','Your data is kept on secure cloud servers. We do not sell your data.','You can delete your account and all your data any time: Profile, then Delete my account.','You must be 18 or older to use this app.'];
+function foot(){return h('p',{class:'note',style:'text-align:center;margin-top:24px'},h('button',{class:'mini2',text:'Help',onclick:helpSheet}),' · ',h('button',{class:'mini2',text:'Privacy',onclick:()=>sheet(h('h3',{text:'Privacy'}),...PRIV.map(t=>h('p',{text:t})))}))}
+function helpSheet(){sheet(h('h3',{text:'Help'}),h('p',{text:S.set.support_contact?'Contact us: '+S.set.support_contact:'Support contact is coming soon.'}),h('p',{class:'note',text:'Never pay anyone outside the app and never share your ID photo with other members. Use Report if something feels wrong.'}))}
+function blockSheet(o){let sh;sh=sheet(h('h3',{text:'Block '+nm(o)+'?'}),h('p',{text:'You will not see each other, and you cannot chat or book.'}),h('button',{class:'pri',text:'Block',onclick:async e=>{e.target.disabled=true;const r=await SB.from('blocks').insert({blocker:S.me.id,blocked:o});if(r.error){e.target.disabled=false;return toast('Could not block.')}sh.remove();S.chat=null;load()}}))}
+async function wipe(){
+  const id=S.me.id;
+  for(const b of ['photos','proofs']){const l=await SB.storage.from(b).list(id);if(l.data&&l.data.length)await SB.storage.from(b).remove(l.data.map(f=>id+'/'+f.name))}
+  const r=await SB.rpc('delete_my_account');
+  if(r.error)return toast('Could not delete the account.');
+  await SB.auth.signOut();
+}
+async function viewProof(p,path){
+  const u=await SB.storage.from('proofs').createSignedUrl(path,120);
+  if(u.error)return toast('Could not open the photo.');
+  sheet(h('h3',{text:p.name+' · '+p.place}),h('div',{class:'proof'},av(p),h('img',{src:u.data.signedUrl,alt:'Proof'})));
+}
+async function approve(p,kind){
+  const path=kind==='id'?p.id_proof_path:p.room_proof_path;
+  const r=await SB.from('profiles').update(kind==='id'?{verified:true,verify_requested:false,id_proof_path:null}:{room_verified:true,room_verify_requested:false,room_proof_path:null}).eq('id',p.id);
+  if(r.error)return toast('Could not approve.');
+  if(path)await SB.storage.from('proofs').remove([path]);load();
+}
+async function reject(p,kind){
+  const path=kind==='id'?p.id_proof_path:p.room_proof_path;
+  await SB.from('profiles').update(kind==='id'?{verify_requested:false,id_proof_path:null}:{room_verify_requested:false,room_proof_path:null}).eq('id',p.id);
+  if(path)await SB.storage.from('proofs').remove([path]);load();
+}
+function gate(){
+  const m=prof();if(m&&m.blocked)return h('div',{class:'panel'},h('h3',{text:'Account blocked'}),h('p',{class:'note',text:'The owner blocked this account. Contact support if this is a mistake.'}));
+  const ph=m&&m.photo_url,sent=m&&m.verify_requested;
+  const st=[[ph,'Save your profile with a photo'],[sent,'Upload a photo of your college or office ID'],[false,'Wait for the owner to approve you']];
+  const up=h('input',{type:'file',accept:'image/*'});
+  up.onchange=async()=>{
+    const b=await shrink(up.files[0],1200,false);if(!b)return toast('Could not read this photo.');
+    const path=S.me.id+'/id.jpg',u=await SB.storage.from('proofs').upload(path,b,{upsert:true,contentType:'image/jpeg'});
+    if(u.error)return toast('Upload failed. Try again.');
+    await SB.from('profiles').update({id_proof_path:path,verify_requested:true}).eq('id',S.me.id);load();
+  };
+  return h('div',{class:'panel'},h('h3',{text:'Verify your account to enter'}),h('p',{class:'note',text:'Until the owner verifies you, you can’t see matches, book or chat.'}),...st.map(x=>h('div',{class:'line'},(x[0]?'✓ ':'○ ')+x[1])),
+    ph&&!sent?h('div',null,h('p',{class:'note',text:'Only the owner can see this photo. It is deleted after you are verified.'}),up):null);
+}
+const isWish=o=>S.wish.some(w=>w.target===o);
+async function toggleWish(o){const r=isWish(o)?await SB.from('wishlist').delete().eq('user_id',S.me.id).eq('target',o):await SB.from('wishlist').insert({user_id:S.me.id,target:o});if(r.error)return toast('Could not save.');load()}
+const privSheet=()=>sheet(h('h3',{text:'Privacy'}),...PRIV.map(t=>h('p',{text:t})));
+const RULES=['Be respectful. No sexual or abusive messages.','Share phone numbers only after a booking is confirmed.','Report or block anyone who makes you uncomfortable.','You must be 18 or older.'];
+function loadOcr(){return new Promise((ok,no)=>{if(window.Tesseract)return ok();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';s.onload=ok;s.onerror=no;document.head.append(s)})}
+const nrm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ');
+function idMatches(text,m){
+  const t=' '+nrm(text)+' ',w=s=>nrm(s).split(' ').filter(x=>x.length>=3);
+  return t.length>40&&w(m.name).some(x=>t.includes(x))&&(w(m.place).some(x=>t.includes(x))||/(student|college|university|institute|school|employee|company|identity|card|roll)/.test(t));
+}
+function idSheet(){
+  const m=prof()||{};if(m.verified||m.id_checked)return;
+  const up=h('input',{type:'file',accept:'image/*'}),st=h('p',{class:'note',text:'Your phone reads the ID and matches your name and college. We never save this photo.'});let sh;
+  up.onchange=async()=>{
+    const b=await shrink(up.files[0],1400,false);if(!b)return toast('Could not read this photo.');
+    up.disabled=true;st.textContent='Reading your ID… this can take up to a minute.';
+    try{
+      await loadOcr();
+      const r=await Tesseract.recognize(b,'eng');
+      if(!idMatches(r.data.text,m)){st.textContent='We could not match your name and college on this ID. Use the same name as on your ID, take a clear photo in good light, and try again.';up.disabled=false;up.value='';return}
+      const x=await SB.rpc('auto_check_id');
+      if(x.error){st.textContent='Could not save the check. Try again.';up.disabled=false;return}
+      sh.remove();toast('ID checked ✓');load();
+    }catch(e){st.textContent='Could not read the ID. Check your internet and try again.';up.disabled=false}
+  };
+  sh=sheet(h('h3',{text:'ID check'}),h('p',{class:'note',text:'Take a clear photo of your college or office ID. Use the same name as in your profile.'}),up,st);
+}
+function vAccount(){
+  const m=prof()||{},go=k=>()=>{S.sub=k;render();scrollTo(0,0)};
+  const back=t=>h('div',{class:'line'},h('button',{text:'‹ Back',onclick:()=>{S.sub=null;render()}}),h('h3',{text:t}),h('span'));
+  const row=(ic,t,sb,fn)=>h('button',{class:'row2',onclick:fn},h('span',{class:'ic',text:ic}),h('span',null,h('b',{text:t}),h('small',{text:sb})),h('span',{class:'ch',text:'›'}));
+  const sub=S.sub;
+  if(sub==='profile')return h('div',null,back('Edit profile'),profView());
+  if(sub==='wish'){
+    const l=S.all.filter(p=>isWish(p.id)&&!p.blocked&&!isBlk(p.id)).map(p=>[p,score(m,p)]);
+    return h('div',null,back('Wishlist'),l.length?l.map(([p,r])=>card(p,r)):h('div',{class:'msg',text:'No saved profiles yet. Tap ♡ Save on a profile.'}));
+  }
+  if(sub==='settings')return h('div',null,back('Settings'),h('div',{class:'panel'},row('🔒','Privacy','How we keep your data',privSheet),
+    row('🚪','Sign out','Account and logout',()=>SB.auth.signOut()),
+    row('🗑️','Delete my account','This removes all your data',()=>{let sh;sh=sheet(h('h3',{text:'Delete my account?'}),h('p',{text:'This deletes your profile, photos, chats and bookings for good.'}),h('button',{class:'pri',text:'Yes, delete everything',onclick:async e=>{e.target.disabled=true;await wipe();sh.remove()}}))})));
+  if(sub==='help')return h('div',null,back('Help & Support'),h('div',{class:'panel'},h('h3',{text:'Help center'}),h('p',{text:S.set.support_contact?'Contact us: '+S.set.support_contact:'Support contact is coming soon.'}),h('p',{class:'note',text:'Never pay anyone outside the app and never share your ID photo with other members.'}),h('h3',{style:'margin-top:16px',text:'Rules'}),...RULES.map(t=>h('p',{text:t}))));
+  if(sub==='lang'){const opt=(c,n)=>h('button',{class:'row2',onclick:()=>{LANG=c;try{localStorage.setItem('rp_lang',c)}catch(e){}render()}},h('b',{text:n}),h('span',{class:'ch',text:LANG===c?'✓':''}));return h('div',null,back('Select Language'),h('div',{class:'panel'},opt('en','English'),opt('bn','বাংলা')))}
+  if(sub==='admin'&&S.admin)return h('div',null,back('Admin panel'),vAdmin());
+  const vb=m.verified?h('div',{class:'badge'},h('span',{text:'ID verified ✓'})):m.id_checked?h('div',{class:'badge'},h('span',{text:'ID checked ✓'})):(S.set.open_entry&&m.id?h('div',{class:'badge',onclick:idSheet},h('span',null,'🛡️ ',h('span',{text:'Add your ID check'})),h('b',{text:'Check now ›'})):null);
+  return h('div',null,h('div',{class:'line'},h('h2',{style:'margin:0',text:'My Account'}),h('button',{class:'mini2',text:'View & Edit Profile',onclick:go('profile')})),
+    h('div',{class:'acc'},av(m),h('div',null,h('b',{text:m.name||'New user'}),h('p',{class:'meta',text:m.place||''}))),vb,
+    row('👤','Edit profile','Photo, details and room photos',go('profile')),
+    row('❤️','Wishlist','Profiles you saved',go('wish')),
+    row('⚙️','Settings','Account and logout',go('settings')),
+    row('❓','Help & Support','Help center and rules',go('help')),
+    row('📤','Share app','Send it to friends',async()=>{const url=location.href.split('#')[0];
+      try{if(navigator.share)await navigator.share({title:'Room Partner',url});else{await navigator.clipboard.writeText(url);toast('Link copied.')}}catch(e){}}),
+    row('🌐','Select Language',LANG==='bn'?'বাংলা':'English',go('lang')),
+    row('🔒','Privacy','How we keep your data',privSheet),
+    ...(S.admin?[row('🛠️','Admin panel','Checks, reports and settings',go('admin'))]:[]));
+}
+function chatBtn(p){
+  const o=p.id,n=nextPrice();
+  const t=hasChat(o)?'Open chat':(passOk()||paidChat(o)?'Chat':(n===0?'Chat free':'Chat · '+rs(n)));
+  return h('button',{class:'pri',text:t,onclick:()=>startChat(o)});
+}
+async function startChat(o){
+  if(hasChat(o))return openChat(o);
+  if(!canOpen(o))return paySheet(o);
+  const r=await SB.from('chats').insert({opener:S.me.id,other:o});
+  if(r.error)return toast('Could not open chat. Try again.');
+  await load();openChat(o);
+}
+function bookBtn(p){
+  const b=bkWith(p.id);
+  if(b&&b.fee_paid&&b.accepted)return h('button',{text:'Booked ✓ See phone',onclick:()=>tab('bookings')});
+  if(b&&b.from_id===S.me.id)return h('button',{disabled:'',text:b.fee_paid?'Booked. Waiting for reply':'Payment checking'});
+  if(b)return h('button',{text:'Respond to booking',onclick:()=>tab('bookings')});
+  return h('button',{text:bookLbl(),onclick:()=>bookSheet(p.id)});
+}
+function sheet(...k){const sh=h('div',{class:'sheet',onclick:e=>{if(e.target===sh)sh.remove()}}),box=h('div',{class:'box'},...k,h('button',{text:'Close',onclick:()=>sh.remove()}));sh.append(box);document.body.append(sh);trDom(box);return sh}
+function bookSheet(o){
+  const on=S.set.payments_on,ph=h('input',{type:'tel',placeholder:'Your phone number',maxlength:15}),ref=h('input',{placeholder:'Payment reference (UTR)',maxlength:40});let sh;
+  sh=sheet(h('h3',{text:on?'Book '+nm(o)+' · '+rs(S.set.book_fee):'Book '+nm(o)}),h('p',{class:'note',text:'Your phone number is shown to '+nm(o)+' only after they accept and the booking is confirmed.'}),ph,
+    ...(on?[h('p',{text:'Pay '+rs(S.set.book_fee)+' to this UPI ID in any UPI app, then type the payment reference.'}),h('div',{class:'upi',text:S.set.upi||'The owner has not added a UPI ID yet.'}),ref]:[]),
+    h('button',{class:'pri',text:'Confirm booking',onclick:async e=>{
+      if(!PHN.test(ph.value.trim()))return ph.focus(),toast('Enter a valid phone number.');
+      if(on&&!ref.value.trim())return ref.focus();
+      e.target.disabled=true;
+      const r=await SB.rpc('book_partner',{p_target:o,p_phone:ph.value.trim(),p_ref:ref.value.trim()});
+      if(r.error){e.target.disabled=false;return toast('Could not book. You may have booked this person already.')}
+      sh.remove();toast(on?'Booking sent. The owner will check your payment.':'Booking sent.');load()}}));
+}
+function acceptSheet(b){
+  const ph=h('input',{type:'tel',placeholder:'Your phone number',maxlength:15});let sh;
+  sh=sheet(h('h3',{text:'Accept '+nm(b.from_id)}),h('p',{class:'note',text:'Both phone numbers are shown to each of you once you accept.'}),ph,
+    h('button',{class:'pri',text:'Accept and share my number',onclick:async e=>{
+      if(!PHN.test(ph.value.trim()))return ph.focus(),toast('Enter a valid phone number.');
+      e.target.disabled=true;
+      const r=await SB.rpc('accept_booking',{p_bid:b.id,p_phone:ph.value.trim()});
+      if(r.error){e.target.disabled=false;return toast('Could not accept. Try again.')}
+      sh.remove();load()}}));
+}
+function reportSheet(o){
+  const t=h('textarea',{placeholder:'What is wrong?',maxlength:200});let sh;
+  sh=sheet(h('h3',{text:'Report '+nm(o)}),t,h('button',{class:'pri',text:'Send report',onclick:async e=>{
+    if(!t.value.trim())return t.focus();e.target.disabled=true;
+    const r=await SB.from('reports').insert({reporter:S.me.id,reported:o,reason:t.value.trim()});
+    if(r.error){e.target.disabled=false;return toast('Could not send.')}sh.remove();toast('Report sent to the owner.')}}));
+}
+function card(p,r){
+  const c=[p.verified?h('span',{class:'chip ok',text:'ID verified'}):p.id_checked?h('span',{class:'chip ok',text:'ID checked'}):h('span',{class:'chip',text:'Not ID verified'})];
+  if(p.gender)c.push(h('span',{class:'chip',text:p.gender==='female'?'Female':'Male'}));
+  if(p.room_verified)c.push(h('span',{class:'chip gold',text:'Room verified'}));
+  c.push(h('span',{class:'chip',text:rs(p.rent)+' a month'}));
+  if(p.deposit)c.push(h('span',{class:'chip',text:'Deposit '+rs(p.deposit)}));
+  if(p.extra_cost)c.push(h('span',{class:'chip',text:'Extra '+rs(p.extra_cost)+' / month'}));
+  [p.room_type,p.furnished,p.metro&&'Metro: '+p.metro].filter(Boolean).forEach(x=>c.push(h('span',{class:'chip',text:x})));
+  if(p.available_from)c.push(h('span',{class:'chip',text:'From '+new Date(p.available_from).toLocaleDateString('en-IN',{day:'numeric',month:'short'})}));
+  const ph=(p.room_photos||[]).filter(u=>/^https:/.test(u));
+  return h('article',{class:'card'},h('div',{class:'top'},av(p),h('div',null,h('div',{class:'who',text:p.name+', '+p.age}),h('p',{class:'meta',text:p.place+' · '+p.area})),h('div',{class:'pct',text:r.pct+'%'})),
+    h('div',{class:'chips'},c),ph.length?h('div',{class:'thumbs'},ph.map(u=>h('img',{src:u,alt:'Room',loading:'lazy'}))):null,
+    p.note?h('p',{style:'margin:0',text:p.note}):null,
+    h('div',{class:'chips'},r.y.map(x=>h('span',{class:'chip',text:x})),r.n.map(x=>h('span',{class:'chip d',text:x}))),
+    h('div',{class:'chips'},chatBtn(p),bookBtn(p)),
+    h('div',{class:'chips'},h('button',{class:'tiny',text:isWish(p.id)?'♥ Saved':'♡ Save',onclick:()=>toggleWish(p.id)}),h('button',{class:'tiny',text:'Report',onclick:()=>reportSheet(p.id)}),h('button',{class:'tiny',text:'Block',onclick:()=>blockSheet(p.id)})));
+}
+function vMatches(){
+  const m=prof();if(!m)return h('div',{class:'msg',text:'Save your profile first.'});
+  const F=S.f,w=m.role==='need'?'have':'need',list=h('div'),cnt=h('p',{class:'meta',style:'margin:0 0 10px'});
+  setTimeout(()=>cnt.before(h('p',{class:'note',text:'⚠️ Never pay money before you see the room and meet the person.'})));
+  const any=F.g||F.ck||F.sm||F.sl||F.amin||F.amax||F.rent||F.ver||F.q;
+  const paint=()=>{
+    const q=F.q.trim().toLowerCase();
+    const l=S.all.filter(p=>(S.set.open_entry||p.verified)&&!p.blocked&&!isBlk(p.id)&&p.id!==m.id&&p.role===w
+      &&(!F.g||p.gender===F.g)&&(!F.rt||p.room_type===F.rt)&&(!F.fu||p.furnished===F.fu)&&(!F.ck||p.cooks===F.ck)&&(!F.sm||p.smoke===F.sm)&&(!F.sl||p.sleep===F.sl)
+      &&(!F.amin||p.age>=+F.amin)&&(!F.amax||p.age<=+F.amax)&&(!F.rent||p.rent<=+F.rent)
+      &&(!F.ver||p.verified||p.id_checked)
+      &&(!q||[p.name,p.place,p.area,p.metro,p.note].join(' ').toLowerCase().includes(q)))
+      .map(p=>[p,score(m,p)]).sort((a,b)=>F.so==='low'?a[0].rent-b[0].rent:b[1].pct-a[1].pct);
+    cnt.textContent=l.length+' · '+(any?'Results':'Suggested for you');
+    list.replaceChildren(...(l.length?l.map(([p,r])=>card(p,r)):[h('div',{class:'msg',text:'No profiles yet. Share the app with friends.'})]));
+    trDom(cnt);trDom(list);
+  };
+  const si=h('input',{type:'search',placeholder:'Search by name, area or college',value:F.q,'aria-label':'Search'});
+  si.addEventListener('input',()=>{F.q=si.value;paint()});
+  const sel=(lbl,k,opts,cls)=>{const s=h('select',{'aria-label':lbl},opts.map(o=>h('option',{value:o[0],text:o[1]})));s.value=F[k]||'';s.addEventListener('change',()=>{F[k]=s.value;paint()});return h('label',{class:cls||''},lbl,s)};
+  const num=(lbl,k)=>{const i=h('input',{type:'number',min:'0',inputmode:'numeric',value:F[k]});i.addEventListener('input',()=>{F[k]=i.value;paint()});return h('label',null,lbl,i)};
+  const yn=[['','Any'],['yes','Yes'],['no','No']];
+  const fp=h('div',{class:'fp'},sel('Sort by','so',[['','Best match'],['low','Lowest rent']]),sel('Room type','rt',[['','Any'],['PG','PG'],['Flat','Flat']]),sel('Furniture','fu',[['','Any'],['Furnished','Furnished'],['Unfurnished','Unfurnished']]),sel('Cooks?','ck',yn),sel('Smokes?','sm',yn),sel('Sleeps','sl',[['','Any'],['early','Early'],['late','Late']]),num('Max rent (₹)','rent'),num('Age from','amin'),num('Age to','amax'),
+    h('label',{class:'wide',style:'display:flex;gap:10px;align-items:center'},(()=>{const c=h('input',{type:'checkbox',style:'width:auto;min-height:0'});c.checked=F.ver;c.addEventListener('change',()=>{F.ver=c.checked;paint()});return c})(),'Only ID checked'),
+    h('button',{class:'wide',text:'Reset filters',onclick:()=>{S.f={q:'',g:'',ck:'',sm:'',sl:'',amin:'',amax:'',rent:'',ver:false};render()}}));
+  const gbtn=(k,t)=>h('button',{class:F.g===k?'pri':'',text:t,onclick:()=>{F.g=F.g===k?'':k;render()}});
+  paint();
+  return h('div',null,h('h2',{text:m.role==='need'?'Rooms for you':'People who need a room'}),
+    h('div',{class:'sbar'},si,h('button',{class:S.fo?'pri':'',text:'Filters',onclick:()=>{S.fo=!S.fo;render()}})),
+    h('div',{class:'gb'},gbtn('male','Male'),gbtn('female','Female')),
+    S.fo?fp:null,cnt,list);
+  }
+function vBook(){
+  const me=S.me.id,n=nextPrice(),pn=S.pay.some(p=>p.user_id===me&&!p.confirmed),sum=h('div',{class:'panel'});
+  if(!S.set.payments_on)sum.append(h('p',{class:'meta',text:'Right now'}),h('div',{class:'big',text:'All free'}),h('p',{class:'note',text:'Chats and bookings cost nothing for now.'}));
+  else if(passOk())sum.append(h('p',{class:'meta',text:'Monthly pass active'}),h('div',{class:'big',text:'Unlimited chats'}),h('p',{class:'note',text:'Valid until '+passEnd().toLocaleDateString('en-IN')+'.'}));
+  else sum.append(h('p',{class:'meta',text:'Your next new chat'}),h('div',{class:'big',text:n?rs(n):'Free'}),h('p',{class:'note',text:'Monthly pass '+rs(S.set.price)+': chat with everyone for 30 days.'}),pn?h('p',{class:'note',text:'Payment sent. The owner is checking it.'}):h('button',{class:'pri',text:'Get monthly pass',onclick:()=>paySheet()}));
+  const ph=b=>{const o=b.from_id===me?b.to_id:b.from_id;return h('p',{class:'note',text:nm(o)+': '+(phoneOf(b.id,o)||'—')+'  ·  You: '+(phoneOf(b.id,me)||'—')})};
+  const out=S.bk.filter(b=>b.from_id===me),inc=S.bk.filter(b=>b.to_id===me);
+  return h('div',null,h('h2',{text:'Your bookings'}),sum,h('h2',{text:'People you booked'}),
+    h('div',{class:'panel'},out.length?out.map(b=>h('div',null,h('div',{class:'line'},h('span',{text:nm(b.to_id)}),h('span',{class:'chip'+(b.accepted&&b.fee_paid?' ok':''),text:!b.fee_paid?'Payment checking':!b.accepted?'Waiting for reply':'Confirmed'})),b.fee_paid&&b.accepted?ph(b):null)):h('p',{class:'meta',text:'Nothing yet. Tap Book on a profile.'})),
+    h('h2',{text:'Requests for you'}),
+    h('div',{class:'panel'},inc.length?inc.map(b=>h('div',null,h('div',{class:'line'},h('span',{text:nm(b.from_id)+' wants to book you'}),b.accepted?h('span',{class:'chip ok',text:'Confirmed'}):h('button',{class:'pri',text:'Accept',onclick:()=>acceptSheet(b)})),b.accepted?ph(b):null)):h('p',{class:'meta',text:'No requests yet.'})));
+}
+function vChats(){
+  if(S.chat&&hasChat(S.chat))return chatView(S.chat);S.chat=null;
+  const ps=S.all.filter(p=>p.id!==S.me.id&&hasChat(p.id)&&!isBlk(p.id));
+  return h('div',null,h('h2',{text:'Chats'}),h('div',{class:'panel'},ps.length?ps.map(p=>h('button',{class:'cl',onclick:()=>openChat(p.id)},av(p),h('b',{text:p.name}))):h('p',{class:'meta',text:'No chats yet. Tap Chat on a profile in Matches.'})));
+}
+function chatView(o){
+  const p=S.all.find(x=>x.id===o),box=h('div',{class:'msgs'}),inp=h('input',{placeholder:'Type a message',maxlength:300,'aria-label':'Message'});let first=true;
+  const draw=async()=>{
+    const{data}=await SB.from('messages').select('*').or('and(from_id.eq.'+S.me.id+',to_id.eq.'+o+'),and(from_id.eq.'+o+',to_id.eq.'+S.me.id+')').order('created_at');
+    const near=box.scrollHeight-box.scrollTop-box.clientHeight<80;
+    box.replaceChildren(...(data||[]).map(m=>h('div',{class:'bub'+(m.from_id===S.me.id?' me':'')},m.body,h('small',{text:new Date(m.created_at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}))));
+    if(first||near)box.scrollTop=box.scrollHeight;first=false;
+  };
+  S.timer=setInterval(draw,4000);setTimeout(draw,0);
+  const ok=confirmedBk(o);
+  return h('div',null,h('div',{class:'line'},h('button',{text:'‹ Back',onclick:()=>{S.chat=null;render()}}),h('h3',{text:p?p.name:''}),av(p)),
+    h('div',{class:'chips'},ok?h('span',{class:'chip ok',text:'Booking confirmed'}):h('button',{text:bookLbl(),onclick:()=>bkWith(o)?tab('bookings'):bookSheet(o)}),h('button',{text:'Report',onclick:()=>reportSheet(o)}),h('button',{text:'Block',onclick:()=>blockSheet(o)})),
+    h('p',{class:'note',text:ok?'You can share phone numbers now.':'Phone numbers can be shared only after booking is confirmed. No sexual chat.'}),box,
+    h('form',{class:'send',onsubmit:async e=>{e.preventDefault();const t=inp.value.trim();if(!t)return;
+      if(SEX.test(t))return toast('Sexual or abusive messages are not allowed.');
+      if(PH.test(t)&&!ok)return toast('Phone numbers can be shared only after booking is confirmed.');
+      inp.value='';const r=await SB.from('messages').insert({from_id:S.me.id,to_id:o,body:t});
+      if(r.error)toast(r.error.message.length<90?r.error.message:'Could not send');draw()}},inp,h('button',{class:'pri',text:'Send'})));
+}
+const shrink=(file,max=400,crop=true)=>new Promise(r=>{if(!file||!file.type.startsWith('image/'))return r(null);const i=new Image,u=URL.createObjectURL(file);i.onload=()=>{const c=h('canvas'),s=Math.min(i.width,i.height),k=Math.min(1,max/Math.max(i.width,i.height));
+  if(crop){c.width=c.height=max;c.getContext('2d').drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,max,max)}else{c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height)}
+  URL.revokeObjectURL(u);c.toBlob(r,'image/jpeg',.8)};i.onerror=()=>r(null);i.src=u});
+function profView(){
+  const m=prof()||{},f=h('form'),W=h('div',{class:'panel'},f);
+  f.innerHTML='<div class="photoTop"><label class="photoPick"><div id="pp" class="av xl"></div><span id="pc"></span><input name="_f" type="file" accept="image/*"></label></div>'+
+  '<fieldset><legend>What do you need?</legend><div class="seg"><label><input type="radio" name="role" value="need"><span>I need a room</span></label><label><input type="radio" name="role" value="have"><span>I have a free bed</span></label></div></fieldset>'+
+  '<div class="row"><label>Your name<input name="name" required maxlength="40"></label><label>Age<input name="age" type="number" min="18" max="70" required></label></div>'+
+  '<label>Gender<select name="gender" required><option value="">Select</option><option value="male">Male</option><option value="female">Female</option></select></label>'+
+  '<label>College or office<input name="place" required maxlength="60"></label>'+
+  '<div class="row"><label>Area<input name="area" required maxlength="40"></label><label>Rent per person (₹ a month)<input name="rent" type="number" min="500" step="100" required></label></div>'+
+  '<div class="row"><label>Deposit (₹, if any)<input name="deposit" type="number" min="0"></label><label>Other monthly costs (₹)<input name="extra_cost" type="number" min="0"></label></div>'+
+  '<label>Available from<input name="available_from" type="date"></label>'+
+  '<div class="row"><label>Room type<select name="room_type"><option value="">Not set</option><option value="PG">PG</option><option value="Flat">Flat</option></select></label><label>Furniture<select name="furnished"><option value="">Not set</option><option value="Furnished">Furnished</option><option value="Unfurnished">Unfurnished</option></select></label></div>'+
+  '<label>Nearest Metro station<input name="metro" maxlength="40"></label>'+
+  '<label style="display:flex;gap:10px;align-items:center"><input name="women_only" type="checkbox" style="width:auto;min-height:0"><span>Show my profile only to women</span></label>'+
+  '<div class="row"><label>Do you cook?<select name="cooks"><option value="yes">Yes</option><option value="no">No</option></select></label><label>Wash your own clothes?<select name="laundry"><option value="yes">Yes</option><option value="no">No, I send them out</option></select></label></div>'+
+  '<div class="row"><label>Do you smoke?<select name="smoke"><option value="no">No</option><option value="yes">Yes</option></select></label><label>You usually sleep<select name="sleep"><option value="early">Early</option><option value="late">Late</option></select></label></div>'+
+  '<label>Room photos (up to 4)<input name="_r" type="file" accept="image/*" multiple></label><div class="thumbs" id="th"></div>'+
+  '<label>About you or the room<textarea name="note" maxlength="160"></textarea></label><p class="note" id="pn">Don’t put your phone number here. Members of the app can read your profile.</p><button class="pri" id="sv">Save profile</button>';
+  ['name','age','gender','place','area','rent','deposit','extra_cost','available_from','cooks','laundry','smoke','sleep','note','room_type','furnished','metro'].forEach(k=>{if(m[k]!=null)f.elements[k].value=m[k]});
+  f.elements.women_only.checked=!!m.women_only;
+  f.elements.role.value=m.role||'need';
+  const paint=src=>{const d=f.querySelector('#pp');d.replaceChildren();if(src)d.append(h('img',{src,alt:''}));else d.textContent='+';f.querySelector('#pc').textContent=src?'Tap to change photo':'Tap to add your photo'};
+  paint(S.prev||(/^https:/.test(m.photo_url||'')?m.photo_url:null));
+  const th=f.querySelector('#th'),drawTh=()=>th.replaceChildren(...(S.roomPrev.length?S.roomPrev:(m.room_photos||[]).filter(u=>/^https:/.test(u))).map(u=>h('img',{src:u,alt:'Room'})));drawTh();
+  f.elements._f.onchange=async e=>{const b=await shrink(e.target.files[0]);if(b){S.blob=b;S.prev=URL.createObjectURL(b);paint(S.prev)}};
+  f.elements._r.onchange=async e=>{const l=[...e.target.files].slice(0,4),bs=[];for(const x of l){const b=await shrink(x,900,false);if(b)bs.push(b)}S.roomBlobs=bs;S.roomPrev=bs.map(b=>URL.createObjectURL(b));drawTh()};
+  f.onsubmit=async e=>{
+    e.preventDefault();const pn=f.querySelector('#pn'),sv=f.querySelector('#sv');
+    if(!S.blob&&!m.photo_url){pn.textContent='Please add your photo first.';pn.style.color='var(--wn)';f.querySelector('#pp').scrollIntoView({block:'center'});return}
+    sv.disabled=true;let url=m.photo_url;
+    if(S.blob){const path=S.me.id+'/avatar.jpg',u=await SB.storage.from('photos').upload(path,S.blob,{upsert:true,contentType:'image/jpeg'});
+      if(u.error){sv.disabled=false;return toast('Photo upload failed. Try again.')}
+      url=SB.storage.from('photos').getPublicUrl(path).data.publicUrl+'?v='+Date.now()}
+    let rooms=m.room_photos||[];
+    if(S.roomBlobs.length){rooms=[];for(let i=0;i<S.roomBlobs.length;i++){const pth=S.me.id+'/room-'+i+'.jpg',u=await SB.storage.from('photos').upload(pth,S.roomBlobs[i],{upsert:true,contentType:'image/jpeg'});
+      if(u.error){sv.disabled=false;return toast('Room photo upload failed.')}rooms.push(SB.storage.from('photos').getPublicUrl(pth).data.publicUrl+'?v='+Date.now())}}
+    const d=Object.fromEntries(new FormData(f));
+    if(PH.test(d.note||'')){sv.disabled=false;return toast('Please remove phone numbers from the note.')}
+    const row={role:d.role,name:d.name.trim(),age:+d.age,gender:d.gender,place:d.place.trim(),area:d.area.trim(),rent:+d.rent,deposit:d.deposit===''?null:+d.deposit,extra_cost:d.extra_cost===''?null:+d.extra_cost,available_from:d.available_from||null,cooks:d.cooks,laundry:d.laundry,smoke:d.smoke,sleep:d.sleep,note:d.note.trim(),room_type:d.room_type,furnished:d.furnished,metro:d.metro.trim(),women_only:d.gender==='female'&&f.elements.women_only.checked,active_at:new Date().toISOString(),photo_url:url,room_photos:rooms};
+    const r=m.id?await SB.from('profiles').update(row).eq('id',S.me.id):await SB.from('profiles').insert({...row,id:S.me.id});
+    sv.disabled=false;if(r.error)return toast('Could not save: '+r.error.message);
+    S.blob=null;S.prev=null;S.roomBlobs=[];S.roomPrev=[];toast('Saved');await load();if(!lock())tab('matches');
+  };
+  if(m.id&&m.role==='have'){
+    if(m.room_verified)W.append(h('p',{class:'note',text:'Room verified ✓'}));
+    else if(m.room_verify_requested)W.append(h('p',{class:'note',text:'Room check requested. The owner will look at your proof.'}));
+    else{const up=h('input',{type:'file',accept:'image/*'});
+      up.onchange=async()=>{const b=await shrink(up.files[0],1200,false);if(!b)return toast('Could not read this photo.');
+        const path=S.me.id+'/room.jpg',u=await SB.storage.from('proofs').upload(path,b,{upsert:true,contentType:'image/jpeg'});
+        if(u.error)return toast('Upload failed. Try again.');
+        await SB.from('profiles').update({room_proof_path:path,room_verify_requested:true}).eq('id',S.me.id);load()};
+      W.append(h('h3',{style:'margin-top:16px',text:'Get a Room verified badge'}),h('p',{class:'note',text:'Upload a photo of your electricity bill or rent paper, or your room with today’s date on a paper. Only the owner sees it, and it is deleted after checking.'}),up)}
+  }
+  return W;
+}
+function paySheet(target){
+  if(S.pay.some(p=>p.user_id===S.me.id&&!p.confirmed))return sheet(h('h3',{text:'Payment on the way'}),h('p',{text:'You already sent a payment. The owner will confirm it soon.'}));
+  let kind=target?'chat':'pass',sh;
+  const opts=[['pass','Monthly pass · '+rs(S.set.price)+' (unlimited chats, 30 days)']];
+  if(target)opts.unshift(['chat','Unlock chat with '+nm(target)+' · '+rs(nextPrice())]);
+  const amt=()=>kind==='pass'?S.set.price:nextPrice(),info=h('div'),i=h('input',{placeholder:'Payment reference (UTR)',maxlength:40});
+  const draw=()=>info.replaceChildren(...opts.map(o=>h('button',{class:o[0]===kind?'pri':'',style:'text-align:left;width:100%;margin-bottom:8px',text:o[1],onclick:()=>{kind=o[0];draw()}})),
+    h('p',{text:'1. Pay '+rs(amt())+' to this UPI ID in any UPI app.'}),h('div',{class:'upi',text:S.set.upi||'The owner has not added a UPI ID yet.'}),h('p',{text:'2. Type the payment reference below.'}));
+  draw();
+  sh=sheet(h('h3',{text:'Unlock chat'}),info,i,h('button',{class:'pri',text:'I have paid',onclick:async e=>{
+    if(!i.value.trim())return i.focus();e.target.disabled=true;
+    const r=await SB.from('payments').insert({user_id:S.me.id,reference:i.value.trim(),kind,target:kind==='chat'?target:null});
+    if(r.error){e.target.disabled=false;return toast('Could not send. Try again.')}sh.remove();load()}}));
+}
+function vAdmin(){
+  const f=h('form'),vr=S.all.filter(p=>p.verify_requested&&!p.verified),rr=S.all.filter(p=>p.room_verify_requested&&!p.room_verified),pend=S.pay.filter(p=>!p.confirmed);
+  f.innerHTML='<label style="display:flex;gap:10px;align-items:center"><input name="oe" type="checkbox" style="width:auto;min-height:0">Anyone with email and password can enter (ID check is optional)</label><label>Support contact (WhatsApp number or email)<input name="sc" maxlength="80"></label><button class="pri">Save</button>';
+  f.sc.value=S.set.support_contact||'';f.oe.checked=!!S.set.open_entry;
+  f.onsubmit=async e=>{e.preventDefault();const r=await SB.from('settings').update({support_contact:f.sc.value.trim(),open_entry:f.oe.checked}).eq('id',1);toast(r.error?'Could not save':'Saved');load()};
+  const what=p=>p.kind==='chat'?'chat with '+nm(p.target):p.kind==='book'?'booking of '+nm(p.target):'monthly pass';
+  const req=(p,k)=>{const path=k==='id'?p.id_proof_path:p.room_proof_path;return h('div',{class:'line'},h('span',{text:p.name+' · '+p.place}),h('span',{style:'display:flex;gap:6px'},path?h('button',{class:'tiny',text:'View',onclick:()=>viewProof(p,path)}):null,h('button',{class:'pri',text:'Approve',onclick:()=>approve(p,k)}),h('button',{class:'tiny',text:'Reject',onclick:()=>reject(p,k)})))};
+  return h('div',null,h('h2',{text:'Settings'}),h('div',{class:'panel'},f),
+    h('h2',{text:'ID checks'}),h('div',{class:'panel'},vr.length?vr.map(p=>req(p,'id')):h('p',{class:'meta',text:'No requests.'})),
+    h('h2',{text:'Room checks'}),h('div',{class:'panel'},rr.length?rr.map(p=>req(p,'room')):h('p',{class:'meta',text:'No requests.'})),
+    ...(S.set.payments_on?[h('h2',{text:'Payments to confirm'}),h('div',{class:'panel'},pend.length?pend.map(p=>h('div',{class:'line'},h('span',{text:nm(p.user_id)+' · '+what(p)+' · '+rs(p.amount)+' · ref '+p.reference}),h('button',{class:'pri',text:'Confirm',onclick:async e=>{e.target.disabled=true;await SB.from('payments').update({confirmed:true}).eq('id',p.id);load()}}))):h('p',{class:'meta',text:'No payments waiting.'}))]:[]),
+    h('h2',{text:'Reports'}),h('div',{class:'panel'},S.rep.length?S.rep.map(r=>h('div',{class:'line'},h('span',{text:nm(r.reporter)+' reported '+nm(r.reported)+': '+r.reason}),(S.all.find(p=>p.id===r.reported)||{}).blocked?h('button',{text:'Unblock',onclick:async e=>{e.target.disabled=true;await SB.from('profiles').update({blocked:false}).eq('id',r.reported);load()}}):h('button',{text:'Block',onclick:async e=>{e.target.disabled=true;await SB.from('profiles').update({blocked:true}).eq('id',r.reported);load()}}))):h('p',{class:'meta',text:'No reports.'})));
+}
+SB.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY')setTimeout(newPwSheet,500);if(ev==='SIGNED_OUT'){S.me=null;S.admin=false;authView()}});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+start();
+</script>
+</body>
+</html>
